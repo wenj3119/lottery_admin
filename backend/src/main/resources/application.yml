@@ -1,0 +1,39 @@
+spring:
+  application.name: lottery_admin
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/lottery_admin}
+    username: ${DB_USERNAME:lottery}
+    password: ${DB_PASSWORD:lottery_demo_only}
+  jpa:
+    hibernate.ddl-auto: validate
+    open-in-view: false
+    properties.hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data.redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+  servlet.multipart:
+    max-file-size: 10MB
+    max-request-size: 10MB
+server.error.include-message: never
+management.endpoints.web.exposure.include: health,info
+management.endpoint.health.probes.enabled: ${MANAGEMENT_HEALTH_PROBES_ENABLED:true}
+server.shutdown: graceful
+spring.lifecycle.timeout-per-shutdown-phase: ${SPRING_LIFECYCLE_TIMEOUT_PER_SHUTDOWN_PHASE:30s}
+springdoc.swagger-ui.path: /swagger-ui.html
+app.demo-mode: ${DEMO_MODE:false}
+app.web.frontend-origin: ${FRONTEND_ORIGIN:http://localhost:5173}
+app.security.jwt:
+  access-token-ttl: ${JWT_ACCESS_TOKEN_TTL:PT15M}
+  refresh-token-ttl: ${JWT_REFRESH_TOKEN_TTL:P7D}
+  secret: ${JWT_SECRET:}
+app.demo-admin-password: ${DEMO_ADMIN_PASSWORD:}
+app.storage:
+  minio-internal-endpoint: ${MINIO_INTERNAL_ENDPOINT:${MINIO_ENDPOINT:http://localhost:9000}}
+  access-key: ${MINIO_ACCESS_KEY:minio-demo}
+  secret-key: ${MINIO_SECRET_KEY:minio-demo-password}
+  bucket: ${MINIO_BUCKET:lottery-admin-demo}

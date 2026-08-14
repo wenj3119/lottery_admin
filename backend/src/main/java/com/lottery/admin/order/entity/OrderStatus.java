@@ -1,0 +1,15 @@
+package com.lottery.admin.order.entity;
+
+public enum OrderStatus {
+    CREATED,
+    ACCEPTED,
+    REJECTED,
+    MOCK_PAYMENT_PENDING,
+    MOCK_PAYMENT_SUBMITTED,
+    MOCK_PAYMENT_CONFIRMED,
+    PROCESSING,
+    VOUCHER_UPLOADED,
+    OFFLINE_CONFIRMATION_PENDING,
+    COMPLETED,
+    CANCELLED
+}

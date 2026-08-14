@@ -1,0 +1,78 @@
+name: lottery_admin
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${DB_NAME:-lottery_admin}
+      POSTGRES_USER: ${DB_USERNAME:-lottery}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-lottery_demo_only}
+    ports: ["${POSTGRES_HOST_PORT:-15432}:5432"]
+    volumes: ["lottery_admin_postgres_data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-lottery} -d ${DB_NAME:-lottery_admin}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  redis:
+    image: redis:7
+    ports: ["${REDIS_HOST_PORT:-16379}:6379"]
+    volumes: ["lottery_admin_redis_data:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  minio:
+    image: minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-minio-demo}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-minio-demo-password}
+    ports: ["${MINIO_API_HOST_PORT:-19000}:9000", "${MINIO_CONSOLE_HOST_PORT:-19001}:9001"]
+    volumes: ["lottery_admin_minio_data:/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9000/minio/health/live || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  minio-init:
+    image: minio/mc@sha256:a7fe349ef4bd8521fb8497f55c6042871b2ae640607cf99d9bede5e9bdf11727
+    depends_on:
+      minio: {condition: service_healthy}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - 'until mc alias set local http://minio:9000 ${MINIO_ACCESS_KEY:-minio-demo} ${MINIO_SECRET_KEY:-minio-demo-password}; do sleep 2; done; mc mb --ignore-existing local/${MINIO_BUCKET:-lottery-admin-demo}'
+  backend:
+    build: ./backend
+    environment:
+      DEMO_MODE: ${DEMO_MODE:-true}
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-lottery_admin}
+      DB_USERNAME: ${DB_USERNAME:-lottery}
+      DB_PASSWORD: ${DB_PASSWORD:-lottery_demo_only}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      MINIO_INTERNAL_ENDPOINT: http://minio:9000
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:-minio-demo}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:-minio-demo-password}
+      MINIO_BUCKET: ${MINIO_BUCKET:-lottery-admin-demo}
+      JWT_SECRET: ${JWT_SECRET:-change-me-demo-secret-change-me-demo-secret}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-Admin123!}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:15173}
+    ports: ["${BACKEND_HOST_PORT:-18080}:8080"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      minio-init: {condition: service_completed_successfully}
+  frontend:
+    build:
+      context: ./frontend
+    environment:
+      BACKEND_UPSTREAM: ${BACKEND_UPSTREAM:-http://backend:8080}
+    ports: ["${FRONTEND_HOST_PORT:-15173}:80"]
+    depends_on:
+      backend: {condition: service_started}
+volumes:
+  lottery_admin_postgres_data:
+  lottery_admin_redis_data:
+  lottery_admin_minio_data:

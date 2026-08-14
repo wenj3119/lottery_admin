@@ -1,0 +1,8 @@
+package com.lottery.admin.store.service;
+import com.lottery.admin.common.exception.*; import com.lottery.admin.store.dto.StoreRequests; import com.lottery.admin.store.entity.*; import com.lottery.admin.store.repository.*; import org.junit.jupiter.api.*; import org.mockito.*; import java.util.*; import static org.assertj.core.api.Assertions.*; import static org.mockito.ArgumentMatchers.*; import static org.mockito.Mockito.*;
+class StoreServiceTest { @Mock StoreRepository stores; @Mock StoreStaffRepository staff; StoreService service;
+ @BeforeEach void setUp(){MockitoAnnotations.openMocks(this);service=new StoreService(stores,staff);}
+ @Test void normalizesCodeAndDefaultsEnabled(){when(stores.findByCode("BJ-HD-001")).thenReturn(Optional.empty());when(stores.save(any())).thenAnswer(i->i.getArgument(0));var x=service.create(new StoreRequests.Create(" Demo "," bj-hd-001 ",null,null,null,null));assertThat(x.code()).isEqualTo("BJ-HD-001");verify(stores).save(argThat(s->s.getStatus()==StoreStatus.ENABLED));}
+ @Test void duplicateCodeUsesStableCode(){when(stores.findByCode("BJ-HD-001")).thenReturn(Optional.of(new StoreEntity()));assertThatThrownBy(()->service.create(new StoreRequests.Create("x","bj-hd-001",null,null,null,null))).isInstanceOfSatisfying(BusinessException.class,e->assertThat(e.getCode()).isEqualTo(ErrorCode.STORE_CODE_ALREADY_EXISTS));}
+ @Test void rejectsInvalidCode(){assertThatThrownBy(()->service.create(new StoreRequests.Create("x","bad code",null,null,null,null))).isInstanceOfSatisfying(BusinessException.class,e->assertThat(e.getCode()).isEqualTo(ErrorCode.VALIDATION_ERROR));}
+}

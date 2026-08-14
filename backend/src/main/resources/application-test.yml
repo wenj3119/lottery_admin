@@ -1,0 +1,6 @@
+spring.config.activate.on-profile: test
+app.demo-mode: true
+app.security.jwt.secret: test-secret-for-jwt-signing-must-be-at-least-32-bytes
+app.security.jwt.access-token-ttl: PT15M
+app.security.jwt.refresh-token-ttl: P7D
+spring.flyway.enabled: false

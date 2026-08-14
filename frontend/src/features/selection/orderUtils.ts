@@ -1,0 +1,4 @@
+import type { OrderDetail, SelectionDraft, SelectionPreviewResponse } from '../../types';
+
+export function selectionDraftFromOrder(order: Pick<OrderDetail, 'selectionSnapshot' | 'multiple' | 'quantity' | 'unitPrice' | 'totalAmount'>): SelectionDraft { return { sets: order.selectionSnapshot.sets.map((set, index) => ({ id: `order-set-${index}`, groups: set.groups.map((group) => ({ code: group.code, numbers: [...group.numbers] })) })), multiple: order.multiple }; }
+export function previewFromOrder(draft: SelectionDraft, order: Pick<OrderDetail, 'quantity' | 'multiple' | 'unitPrice' | 'totalAmount'>): SelectionPreviewResponse { return { valid: true, selection: { sets: draft.sets }, quantity: order.quantity, multiple: order.multiple, unitPrice: order.unitPrice, totalAmount: order.totalAmount }; }

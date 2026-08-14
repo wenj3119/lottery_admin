@@ -1,0 +1,7 @@
+package com.lottery.admin.game.entity;
+import jakarta.persistence.*; import java.time.Instant; import java.util.UUID;
+@Entity @Table(name="store_games",uniqueConstraints=@UniqueConstraint(name="uk_store_games_store_game",columnNames={"store_id","game_id"}))
+public class StoreGameEntity { @Id @GeneratedValue(strategy=GenerationType.UUID) private UUID id; @Column(name="store_id",nullable=false) private UUID storeId; @Column(name="game_id",nullable=false) private UUID gameId; @Enumerated(EnumType.STRING) @Column(nullable=false,length=30) private StoreGameStatus status; @Column(name="created_at",nullable=false) private Instant createdAt; @Column(name="updated_at",nullable=false) private Instant updatedAt; @Version @Column(nullable=false) private Long version;
+ @PrePersist void create(){if(createdAt==null)createdAt=Instant.now();if(updatedAt==null)updatedAt=createdAt;if(status==null)status=StoreGameStatus.ENABLED;} @PreUpdate void update(){updatedAt=Instant.now();}
+ public UUID getId(){return id;} public UUID getStoreId(){return storeId;} public void setStoreId(UUID v){storeId=v;} public UUID getGameId(){return gameId;} public void setGameId(UUID v){gameId=v;} public StoreGameStatus getStatus(){return status;} public void setStatus(StoreGameStatus v){status=v;} public Instant getCreatedAt(){return createdAt;} public Instant getUpdatedAt(){return updatedAt;} public Long getVersion(){return version;}
+}

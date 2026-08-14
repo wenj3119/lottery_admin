@@ -1,0 +1,5 @@
+CREATE TABLE demo_metadata (
+    id UUID PRIMARY KEY,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    description VARCHAR(255) NOT NULL
+);
