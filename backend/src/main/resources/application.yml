@@ -2,3 +2,5 @@ spring:
   application.name: lottery_admin
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:local}
+server:
+  port: 8082

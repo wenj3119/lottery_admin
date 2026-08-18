@@ -7,3 +7,8 @@ export function errorCode(error: unknown): string | undefined {
   const response = (error as { response?: { data?: { code?: string } } }).response;
   return response?.data?.code;
 }
+
+export function fieldErrors(error: unknown): Record<string, string> {
+  const response = (error as { response?: { data?: { data?: { fieldErrors?: Record<string, string> } } } }).response;
+  return response?.data?.data?.fieldErrors ?? {};
+}

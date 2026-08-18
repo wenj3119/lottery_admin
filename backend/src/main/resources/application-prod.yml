@@ -12,7 +12,7 @@ spring:
     locations: classpath:db/migration
   data.redis:
     host: ${REDIS_HOST:lottey-redis-stable}
-    port: ${REDIS_PORT:80}
+    port: ${REDIS_PORT:6379}
     password: 123456
   servlet.multipart:
     max-file-size: 10MB

@@ -13,6 +13,8 @@ export type GameStatus = 'ENABLED' | 'DISABLED';
 export type GameRuleType = 'NUMBER_GROUP';
 export interface NumberGroupRule { code: string; name: string; min: number; max: number; selectCount: number; allowDuplicate: boolean; }
 export interface GameRuleConfig { groups: NumberGroupRule[]; maxMultiple: number; }
+export interface CreateGameRequest { name: string; code: string; description?: string; ruleType: GameRuleType; ruleConfig: GameRuleConfig; unitPrice: number; }
+export interface UpdateGameRequest { name: string; description?: string; ruleType: GameRuleType; ruleConfig: GameRuleConfig; unitPrice: number; }
 export interface Game { id: string; name: string; code: string; description?: string; ruleType: GameRuleType; ruleConfig: GameRuleConfig; unitPrice: number; status: GameStatus; createdAt: string; updatedAt: string; }
 export interface GameDetail extends Game { storeCount: number; enabledStoreCount: number; }
 export interface StoreGame { relationId: string; storeId: string; gameId: string; gameCode: string; gameName: string; description?: string; ruleType: GameRuleType; ruleConfig: GameRuleConfig; gameStatus: GameStatus; storeGameStatus: 'ENABLED' | 'DISABLED'; unitPrice: number; boundAt: string; }
